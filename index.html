@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Romantic Envelope Animation</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+<style>
+body { background-color: #f0e6f6; font-family: Arial, sans-serif; margin: 0; padding: 0; }
+.envelope-container { display: flex; flex-direction: column; align-items: center; margin-top: 80px; position: relative; }
+#envelope { position: relative; width: 280px; height: 180px; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; background-color: #d9534f; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); }
+.front { position: absolute; width: 0; height: 0; z-index: 3; }
+.flap { border-left: 140px solid transparent; border-right: 140px solid transparent; border-bottom: 82px solid transparent; border-top: 98px solid #d9534f; transform-origin: top; pointer-events: none; }
+.pocket { border-left: 140px solid #f5a3a2; border-right: 140px solid #f5a3a2; border-bottom: 90px solid #ff6f61; border-top: 90px solid transparent; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+.letter { position: relative; background-color: #fff; width: 90%; margin: 0 auto; height: 90%; top: 5%; border-radius: 6px; box-shadow: 0 2px 26px rgba(0, 0, 0, 0.12); font-family: "Dancing Script", cursive; }
+.words { position: absolute; left: 10%; width: 80%; background-color: #ffe6e6; }
+.words.line5 { top: 5%; font-size: 0.9rem; text-align: center; }
+.words.line4 { top: 25%; font-size: 1.1rem; text-align: center; }
+.words.line3 { top: 45%; font-size: 1.1rem; text-align: center; }
+.words.line2 { top: 65%; font-size: 1.1rem; text-align: center; }
+.words.line1 { top: 85%; font-size: 0.8rem; text-align: center; }
+.open .flap { transform: rotateX(180deg); transition: transform 0.4s ease; z-index: 1; }
+.close .flap { transform: rotateX(0deg); transition: transform 0.4s ease; z-index: 5; }
+.close .letter { transform: translateY(0); transition: transform 0.4s ease; z-index: 1; }
+.open .letter { transform: translateY(-100px); transition: transform 0.4s ease; z-index: 2; }
+.hearts { position: absolute; top: 90px; left: 0; right: 0; z-index: 2; }
+.heart { position: absolute; bottom: 0; right: 10%; pointer-events: none; }
+.heart:before, .heart:after { position: absolute; content: ""; left: 50px; top: 0; width: 50px; height: 80px; background: #e60073; border-radius: 50px 50px 0 0; transform: rotate(-45deg); transform-origin: 0 100%; }
+.heart:after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+.close .heart { opacity: 0; animation: none; }
+.a1 { left: 20%; transform: scale(0.6); animation: slideUp 4s linear 1, sideSway 2s ease-in-out 4 alternate; animation-fill-mode: forwards; animation-delay: 0.7s; }
+.a2 { left: 55%; transform: scale(1); animation: slideUp 5s linear 1, sideSway 4s ease-in-out 2 alternate; animation-fill-mode: forwards; animation-delay: 0.7s; }
+.a3 { left: 10%; transform: scale(0.8); animation: slideUp 7s linear 1, sideSway 2s ease-in-out 6 alternate; animation-fill-mode: forwards; animation-delay: 0.7s; }
+@keyframes slideUp { 0% { top: 0; } 100% { top: -600px; } }
+@keyframes sideSway { 0% { margin-left: 0; } 100% { margin-left: 50px; } }
+.button-group { display: flex; flex-direction: row; gap: 10px; margin-top: 20px; }
+.button-group button { font-weight: bold; background-color: transparent; border: solid 2px #d9534f; border-radius: 4px; color: #d9534f; font-size: 14px; padding: 10px; cursor: pointer; min-width: 100px; }
+.button-group button:hover { background-color: #d9534f; color: #fff; }
+#audioBtn { position: absolute; left: 320px; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background-color: #d9534f; border: none; color: white; font-size: 20px; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+#audioBtn:hover { background-color: #b52b27; }
+</style>
+</head>
+<body>
+
+<div class="envelope-container">
+  <div id="envelope" class="close">
+    <div class="front flap"></div>
+    <div class="front pocket"></div>
+    <div class="letter">
+      <div class="words line5">Dear 1st crush of my life{riya},</div>
+      <div class="words line4">You mean the world to me ❤️</div>
+      <div class="words line3">this is what I can do now</div>
+      <div class="words line2">please don’t tell anyone</div>
+      <div class="words line1">no words to say</div>
+    </div>
+    <div class="hearts">
+      <div class="heart a1"></div>
+      <div class="heart a2"></div>
+      <div class="heart a3"></div>
+    </div>
+  </div>
+
+  <!-- Buttons below envelope -->
+  <div class="button-group">
+    <button id="openBtn">Open</button>
+    <button id="closeBtn">Close</button>
+  </div>
+
+  <!-- Floating sound button -->
+  <button id="audioBtn" title="Play Music">🔊</button>
+</div>
+
+<audio id="bgMusic" src="sound/TumSeHiDinHotaHain.mp3" preload="auto" loop></audio>
+
+<script>
+const envelope = document.getElementById("envelope");
+const bgMusic = document.getElementById("bgMusic");
+const audioBtn = document.getElementById("audioBtn");
+
+// Open envelope & auto-play music
+document.getElementById("openBtn").addEventListener("click", () => {
+  envelope.classList.remove("close");
+  envelope.classList.add("open");
+  bgMusic.currentTime = 0;
+  bgMusic.play().catch(err => console.log("Autoplay blocked:", err));
+});
+
+// Close envelope & stop music
+document.getElementById("closeBtn").addEventListener("click", () => {
+  envelope.classList.remove("open");
+  envelope.classList.add("close");
+  bgMusic.pause();
+});
+
+// Sound button - play from start
+audioBtn.addEventListener("click", () => {
+  bgMusic.currentTime = 0;
+  bgMusic.play().catch(err => console.log("Autoplay blocked:", err));
+});
+</script>
+
+</body>
+</html>
